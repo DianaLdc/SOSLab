@@ -74,6 +74,18 @@ Para abrir y ejecutar el proyecto se recomienda contar con:
 3. Selecciona **Open** y elige la carpeta del proyecto `SOSLab`.
 4. Espera a que finalice la sincronización de Gradle. 
 5. Abre `AppNavigation.kt`, y en su Preview (`AppNavigationPreview`) activa **Interactive Mode** para probar el flujo completo.
+
+## Convención de commits
+
+Para mantener un historial claro, los mensajes de commit comienzan con un prefijo que indica el tipo de cambio, seguido de una frase corta que describe lo que se hizo.
+
+| Prefijo | Cuándo se usa | Ejemplo |
+|---|---|---|
+| `feat:` | Se agrega una funcionalidad nueva | `feat: agregar historial de reportes` |
+| `fix:` | Se corrige un error en el comportamiento | `fix: mostrar la falla elegida en la confirmación` |
+| `docs:` | Se modifica solo la documentación | `docs: actualizar validaciones en el README` |
+| `style:` | Cambios de formato que no alteran el funcionamiento (espacios, sangría, comas) | `style: corregir sangría en AppNavigation` |
+| `refactor:` | Se reordena el código sin cambiar lo que hace | `refactor: separar la validación del equipo en una función` |
  
  ## Contexto académico
 
