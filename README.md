@@ -100,9 +100,17 @@ Proyecto desarrollado como parte de la asignatura **Interacción Humano Computad
 - Generar tickets únicos para cada incidencia. 
 - Incorporar un historial de reportes.
 - Añadir estados de seguimiento de las incidencias.
-- Implementar un servicio backend para que el personal responsable pueda gestionar los reportes.
+- Implementar un servicio backend para que el personal responsable pueda gestionar los reportes.  
 
 Estas mejoras se consideran propuestas futuras y no funcionalidades actualmente confirmadas.
+
+## Capturas
+
+### Versión 1
+
+| Inicio | Describir falla | Reporte enviado |
+|---|---|---|
+| ![Pantalla de inicio](recursos/v1/01-inicio.png) | ![Pantalla de describir falla](recursos/v1/02-decribir-falla.png) | ![Pantalla de reporte enviado](recursos/v1/03-reporte-enviado.png) | 
 
 ## Autoras  
 - Diana Rocio Ramos Rodrigo
