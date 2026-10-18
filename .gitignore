@@ -1,0 +1,27 @@
+# Archivos generados por la compilación
+/build/
+/app/build/
+**/build/
+
+# Caché de Gradle y Kotlin
+.gradle/
+.kotlin/
+
+# Configuración local del SDK de Android
+local.properties
+
+# Configuración local de Android Studio
+.idea/
+*.iml
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
