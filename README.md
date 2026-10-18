@@ -12,7 +12,7 @@ El proyecto se centra en el diseño de interacción, la navegación entre pantal
 - **Navegación entre pantallas:** permite avanzar, regresar a la pantalla anterior y volver al inicio.
 - **Validación de campos:** muestra mensajes cuando se intenta continuar sin ingresar los datos requeridos.
 - **Selección del tipo de falla:** permite elegir una opción y actualiza el estado de la interfaz.
-- **Prevención de errores:** impide avanzar cuando faltan datos obligatorios y restringe determinados caracteres.
+- **Prevención de errores:** impide avanzar cuando faltan datos obligatorios y limita el campo del equipo a números.    
 - **Mensajes de ayuda:** informa al usuario qué necesita corregir para continuar.
 - **Confirmación visual:** muestra una pantalla de reporte enviado con un indicador de éxito y un resumen de la incidencia.
 - **Interfaz reactiva:** actualiza los controles según las acciones y los datos ingresados por el usuario.
@@ -73,8 +73,7 @@ Para abrir y ejecutar el proyecto se recomienda contar con:
 2. Abre Android Studio.
 3. Selecciona **Open** y elige la carpeta del proyecto `SOSLab`.
 4. Espera a que finalice la sincronización de Gradle. 
-5. Ejecuta la aplicación utilizando la opción **Interactive Mode** de Android Studio
-
+5. Abre `AppNavigation.kt`, y en su Preview (`AppNavigationPreview`) activa **Interactive Mode** para probar el flujo completo.
  
  ## Contexto académico
 
