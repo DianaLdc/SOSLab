@@ -1,4 +1,4 @@
-package com.example.soslab
+package com.example.soslab.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,20 +37,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
+// Pantalla 2: formulario para describir la falla.
+// equipo: llega desde Inicio (ej. "PC-14")
+// onVolver: se ejecuta con la flecha ←
+// onReportar: envía (equipo, tipo de falla) a la confirmación
 @Composable
 fun DescribirFallaScreen(
     equipo: String,
     onVolver: () -> Unit,
     onReportar: (String, String) -> Unit
 ) {
+    // Colores de la app
     val rojoUnsa = Color(0xFFC8102E)
     val grisTexto = Color(0xFF6B7280)
 
+    // Estado del formulario. El equipo llega con "PC-", se quita porque el campo ya lo muestra fijo
     var numeroEquipo by remember { mutableStateOf(equipo.removePrefix("PC-")) }
     var tipoFalla by remember { mutableStateOf("") }
     var detalle by remember { mutableStateOf("") }
     var errorEquipo by remember { mutableStateOf("") }
 
+    // Opciones del RadioButton
     val tiposDeFalla = listOf(
         "No enciende",
         "Periférico roto",
@@ -58,6 +65,7 @@ fun DescribirFallaScreen(
         "Otro"
     )
 
+    // Column con scroll para que el formulario se vea completo en pantallas pequeñas
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,7 +88,7 @@ fun DescribirFallaScreen(
             )
         }
 
-        // Tarjeta del equipo
+        // Tarjeta del equipo: muestra el equipo que se está reportando
         Card(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.padding(16.dp),
@@ -102,10 +110,11 @@ fun DescribirFallaScreen(
             }
         }
 
-        // Control 1: número de equipo (solo dígitos, llega prellenado desde Inicio)
+        // Control 1: número de equipo (editable, llega prellenado desde Inicio)
         OutlinedTextField(
             value = numeroEquipo,
             onValueChange = { nuevo ->
+                // Solo dígitos, igual que en Inicio
                 numeroEquipo = nuevo.filter { it.isDigit() }
                 errorEquipo = ""
             },
@@ -117,10 +126,11 @@ fun DescribirFallaScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Control 2: tipo de falla (RadioButton)
+        // Control 2: tipo de falla (RadioButton, una sola opción a la vez)
         Text(text = "Tipo de falla", fontWeight = FontWeight.Medium)
         Column {
             tiposDeFalla.forEach { tipo ->
+                // Toda la fila es tocable, no solo el círculo
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -156,12 +166,14 @@ fun DescribirFallaScreen(
             )
         }
 
-        // Acción principal
+        // Acción principal: solo se habilita cuando hay un tipo de falla elegido
         Button(
             onClick = {
+                // Validación: el equipo no puede quedar vacío
                 if (numeroEquipo.isBlank()) {
                     errorEquipo = "Ingresa el número de equipo"
                 } else {
+                    // Envía el equipo armado y la falla elegida a la confirmación
                     onReportar("PC-$numeroEquipo", tipoFalla)
                 }
             },
@@ -176,6 +188,7 @@ fun DescribirFallaScreen(
     }
 }
 
+// Preview de esta pantalla sola: los botones no navegan porque los eventos están vacíos
 @Preview(showBackground = true)
 @Composable
 fun DescribirFallaPreview() {

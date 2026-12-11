@@ -1,4 +1,4 @@
-package com.example.soslab
+package com.example.soslab.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 
+// Pantalla 3: confirmación del reporte.
 @Composable
 fun ReporteEnviadoScreen(equipo: String, falla: String, onContinuar: () -> Unit) {
     val rojoUnsa = Color(0xFFC8102E)
@@ -60,16 +62,20 @@ fun ReporteEnviadoScreen(equipo: String, falla: String, onContinuar: () -> Unit)
         }
 
         Text(
-            text = "Reporte enviado",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
             text = "Ticket #0932",
             style = MaterialTheme.typography.titleMedium,
             color = grisTexto
         )
 
+        Text(
+            text = "Un técnico revisará tu reporte pronto. Tiempo estimado de atención: 15 a 30 minutos.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = grisTexto,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Resumen del reporte
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(16.dp),
