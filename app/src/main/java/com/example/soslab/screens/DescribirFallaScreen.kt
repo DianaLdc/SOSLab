@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -43,59 +42,55 @@ private val tiposDeFalla = listOf(
     "Otro"
 )
 
-data class FallaReportada(
-    val maquina: MaquinaReportada,
-    val tipo: String,
-    val detalle: String = ""
-)
-
-// Pantalla 2: tipo de falla y detalle de cada máquina
 @Composable
 fun DescribirFallaScreen(
-    maquinas: List<MaquinaReportada>,
+    equipo: String,
     onVolver: () -> Unit,
-    onReportar: (List<FallaReportada>) -> Unit
+    onReportar: (String, String) -> Unit
 ) {
-    // Una respuesta por máquina; rememberSaveable las conserva al girar el celular
-    var tipos by rememberSaveable { mutableStateOf(ArrayList(List(maquinas.size) { "" })) }
-    var detalles by rememberSaveable { mutableStateOf(ArrayList(List(maquinas.size) { "" })) }
-    val completo = tipos.all { it.isNotEmpty() }
+    var fallaSeleccionada by rememberSaveable {
+        mutableStateOf("")
+    }
+    var detalle by rememberSaveable {
+        mutableStateOf("")
+    }
 
     PantallaConBotones(
         botones = {
-            if (!completo) {
+            if (fallaSeleccionada.isEmpty()) {
                 Text(
-                    text = "Selecciona un tipo de falla en cada equipo para continuar",
+                    text = "Selecciona un tipo de falla para continuar.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+
             Button(
                 onClick = {
-                    onReportar(
-                        maquinas.mapIndexed { i, maquina ->
-                            FallaReportada(maquina, tipos[i], detalles[i])
-                        }
-                    )
+                    onReportar(fallaSeleccionada, detalle)
                 },
-                enabled = completo,
+                enabled = fallaSeleccionada.isNotEmpty(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Reportar falla")
+                Text(text = "Reportar falla")
             }
         }
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             IconButton(onClick = onVolver) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Volver"
                 )
             }
+
             Text(
                 text = "Describir falla",
                 style = MaterialTheme.typography.headlineSmall,
@@ -104,76 +99,76 @@ fun DescribirFallaScreen(
             )
         }
 
-        maquinas.forEachIndexed { indice, maquina ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Text(
+                    text = "Equipo",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "PC-$equipo",
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Text(
+                    text = "Laboratorio de cómputo",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Text(
+            text = "Tipo de falla",
+            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Column {
+            tiposDeFalla.forEach { tipo ->
+                val seleccionado = fallaSeleccionada == tipo
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .selectable(
+                            selected = seleccionado,
+                            onClick = {
+                                fallaSeleccionada = tipo
+                            },
+                            role = Role.RadioButton
+                        ),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // El equipo se corrige volviendo a Inicio con la flecha
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.LocationOn,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "PC-${maquina.numeroMaquina}",
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = "Laboratorio ${maquina.numeroLaboratorio}",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                    Text(text = "Tipo de falla", fontWeight = FontWeight.Medium)
-                    Column {
-                        tiposDeFalla.forEach { tipo ->
-                            val elegido = tipos[indice] == tipo
-                            val elegir = {
-                                tipos = ArrayList(tipos).also { it[indice] = tipo }
-                            }
-                            // Toda la fila es tocable, no solo el círculo
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .selectable(
-                                        selected = elegido,
-                                        onClick = elegir,
-                                        role = Role.RadioButton
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(selected = elegido, onClick = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(text = tipo)
-                            }
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = detalles[indice],
-                        onValueChange = { nuevo ->
-                            detalles = ArrayList(detalles).also {
-                                it[indice] = nuevo.take(MAX_DETALLE)
-                            }
-                        },
-                        label = { Text("Detalle (opcional)") },
-                        supportingText = { Text("${detalles[indice].length}/$MAX_DETALLE") },
-                        modifier = Modifier.fillMaxWidth()
+                    RadioButton(
+                        selected = seleccionado,
+                        onClick = null
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = tipo)
                 }
             }
         }
 
+        OutlinedTextField(
+            value = detalle,
+            onValueChange = { texto ->
+                detalle = texto.take(MAX_DETALLE)
+            },
+            label = {
+                Text(text = "Detalle (opcional)")
+            },
+            supportingText = {
+                Text(text = "${detalle.length}/$MAX_DETALLE")
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -182,9 +177,9 @@ fun DescribirFallaScreen(
 fun DescribirFallaPreview() {
     SOSLabTheme {
         DescribirFallaScreen(
-            maquinas = listOf(MaquinaReportada("3", "14")),
-            onVolver = { },
-            onReportar = { }
+            equipo = "14",
+            onVolver = {},
+            onReportar = { _, _ -> }
         )
     }
 }

@@ -1,0 +1,18 @@
+package com.example.soslab.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ReporteDao {
+    @Insert
+    suspend fun insertar(reporte: Reporte): Long
+
+    @Query("SELECT * FROM reportes ORDER BY fechaHora DESC")
+    fun observarTodos(): Flow<List<Reporte>>
+
+    @Query("SELECT * FROM reportes WHERE id = :id LIMIT 1")
+    fun observarPorId(id: Long): Flow<Reporte?>
+}

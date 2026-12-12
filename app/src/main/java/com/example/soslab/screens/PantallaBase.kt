@@ -15,10 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-// Estructura común de las pantallas: el contenido ocupa el espacio disponible y se
-// desplaza si no cabe, y los botones quedan siempre pegados abajo.
-// - centrarContenido: centra el contenido verticalmente (pantallas con poco contenido)
-// - alineacionHorizontal: Start para formularios, CenterHorizontally para mensajes
 @Composable
 fun PantallaConBotones(
     botones: @Composable ColumnScope.() -> Unit,
@@ -28,19 +24,16 @@ fun PantallaConBotones(
     contenido: @Composable ColumnScope.() -> Unit
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
         ) {
             val alturaDisponible = maxHeight
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    // Con poco contenido, ocupa todo el alto para poder centrarlo
                     .heightIn(min = alturaDisponible)
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 horizontalAlignment = alineacionHorizontal,
@@ -52,7 +45,6 @@ fun PantallaConBotones(
                 content = contenido
             )
         }
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
