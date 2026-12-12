@@ -31,6 +31,7 @@ import com.example.soslab.screens.DescribirFallaScreen
 import com.example.soslab.screens.DetalleReporteScreen
 import com.example.soslab.screens.EscanerScreen
 import com.example.soslab.screens.InicioScreen
+import com.example.soslab.screens.MaquinaReportada
 import com.example.soslab.screens.MisReportesScreen
 import com.example.soslab.screens.PermisosScreen
 import com.example.soslab.screens.ReporteEnviadoScreen
@@ -40,6 +41,7 @@ import kotlinx.coroutines.launch
 private const val PREFERENCIAS = "soslab"
 private const val CLAVE_PRIMER_USO = "primer_uso_completado"
 private const val CLAVE_EQUIPO_ESCANEADO = "equipo_escaneado"
+private const val CLAVE_INDICE_ESCANEADO = "indice_escaneado"
 
 @Composable
 fun AppNavigation() {
@@ -60,14 +62,18 @@ fun AppNavigation() {
     }
     val entradaActual by navController.currentBackStackEntryAsState()
     val rutaActual: String? = entradaActual?.destination?.route
-    val mostrarBarra: Boolean =
-        rutaActual == Screen.Inicio.route || rutaActual == Screen.MisReportes.route
+    val mostrarBarra = rutaActual == Screen.Inicio.route || rutaActual == Screen.MisReportes.route
 
-    val estadoEquipoEscaneado = navController.currentBackStackEntry
+    val estadoEquipo = navController.currentBackStackEntry
         ?.savedStateHandle
         ?.getStateFlow<String>(CLAVE_EQUIPO_ESCANEADO, "")
         ?.collectAsState()
-    val equipoEscaneado: String = estadoEquipoEscaneado?.value ?: ""
+    val estadoIndice = navController.currentBackStackEntry
+        ?.savedStateHandle
+        ?.getStateFlow<Int>(CLAVE_INDICE_ESCANEADO, -1)
+        ?.collectAsState()
+    val equipoEscaneado = estadoEquipo?.value ?: ""
+    val indiceEscaneado = estadoIndice?.value ?: -1
 
     Scaffold(
         bottomBar = {
@@ -81,8 +87,8 @@ fun AppNavigation() {
                                 launchSingleTop = true
                             }
                         },
-                        icon = { Text("＋") },
-                        label = { Text("Reportar") }
+                        icon = { Text(text = "＋") },
+                        label = { Text(text = "Reportar") }
                     )
                     NavigationBarItem(
                         selected = rutaActual == Screen.MisReportes.route,
@@ -91,8 +97,8 @@ fun AppNavigation() {
                                 launchSingleTop = true
                             }
                         },
-                        icon = { Text("☷") },
-                        label = { Text("Mis reportes") }
+                        icon = { Text(text = "☷") },
+                        label = { Text(text = "Mis reportes") }
                     )
                 }
             }
@@ -108,90 +114,102 @@ fun AppNavigation() {
                 startDestination = destinoInicial
             ) {
                 composable(Screen.Bienvenida.route) {
-                    BienvenidaScreen(
-                        onComenzar = {
-                            navController.navigate(Screen.Permisos.route)
-                        }
-                    )
+                    BienvenidaScreen {
+                        navController.navigate(Screen.Permisos.route)
+                    }
                 }
 
                 composable(Screen.Permisos.route) {
-                    PermisosScreen(
-                        onTerminar = {
-                            preferencias.edit()
-                                .putBoolean(CLAVE_PRIMER_USO, true)
-                                .apply()
-                            navController.navigate(Screen.Inicio.route) {
-                                popUpTo(Screen.Bienvenida.route) { inclusive = true }
-                            }
+                    PermisosScreen {
+                        preferencias.edit()
+                            .putBoolean(CLAVE_PRIMER_USO, true)
+                            .apply()
+                        navController.navigate(Screen.Inicio.route) {
+                            popUpTo(Screen.Bienvenida.route) { inclusive = true }
                         }
-                    )
+                    }
                 }
 
                 composable(Screen.Inicio.route) {
                     InicioScreen(
                         equipoEscaneado = equipoEscaneado,
+                        indiceEscaneado = indiceEscaneado,
                         onEquipoEscaneadoRecibido = {
-                            entradaActual?.savedStateHandle?.set(
-                                CLAVE_EQUIPO_ESCANEADO,
-                                ""
-                            )
+                            entradaActual?.savedStateHandle?.set(CLAVE_EQUIPO_ESCANEADO, "")
+                            entradaActual?.savedStateHandle?.set(CLAVE_INDICE_ESCANEADO, -1)
                         },
-                        onContinuar = { equipo: String ->
+                        onContinuar = { maquinas: List<MaquinaReportada> ->
+                            val equipos = maquinas.joinToString(",") {
+                                "${it.numeroLaboratorio}-${it.numeroMaquina}"
+                            }
                             navController.navigate(
-                                Screen.DescribirFalla.crearRuta(equipo)
+                                Screen.DescribirFalla.crearRuta(equipos)
                             )
                         },
-                        onEscanear = {
-                            navController.navigate(Screen.Escaner.route)
+                        onEscanear = { indice: Int ->
+                            navController.navigate(Screen.Escaner.crearRuta(indice))
                         }
                     )
                 }
 
-                composable(Screen.Escaner.route) {
+                composable(
+                    route = Screen.Escaner.route,
+                    arguments = listOf(
+                        navArgument("indice") { type = NavType.IntType }
+                    )
+                ) { backStackEntry ->
                     EscanerScreen(
                         onCodigoLeido = { equipo: String ->
-                            navController.previousBackStackEntry
-                                ?.savedStateHandle
-                                ?.set(CLAVE_EQUIPO_ESCANEADO, equipo)
+                            navController.previousBackStackEntry?.savedStateHandle?.set(
+                                CLAVE_EQUIPO_ESCANEADO,
+                                equipo
+                            )
+                            navController.previousBackStackEntry?.savedStateHandle?.set(
+                                CLAVE_INDICE_ESCANEADO,
+                                backStackEntry.arguments?.getInt("indice") ?: -1
+                            )
                             navController.popBackStack()
                         },
-                        onCerrar = {
-                            navController.popBackStack()
-                        }
+                        onCerrar = { navController.popBackStack() }
                     )
                 }
 
                 composable(
                     route = Screen.DescribirFalla.route,
                     arguments = listOf(
-                        navArgument("equipo") { type = NavType.StringType }
+                        navArgument("equipos") { type = NavType.StringType }
                     )
                 ) { backStackEntry ->
-                    val equipo: String = backStackEntry.arguments
-                        ?.getString("equipo")
+                    val equiposTexto = backStackEntry.arguments
+                        ?.getString("equipos")
                         .orEmpty()
+                    val maquinas = equiposTexto.split(",")
+                        .filter { it.contains("-") }
+                        .map { equipo ->
+                            MaquinaReportada(
+                                numeroLaboratorio = equipo.substringBefore("-"),
+                                numeroMaquina = equipo.substringAfter("-")
+                            )
+                        }
 
                     DescribirFallaScreen(
-                        equipo = equipo,
-                        onVolver = {
-                            navController.popBackStack()
-                        },
-                        onReportar = { falla: String, detalle: String ->
+                        maquinas = maquinas,
+                        onVolver = { navController.popBackStack() },
+                        onReportar = { fallas ->
                             scope.launch {
-                                val id: Long = database.reporteDao().insertar(
-                                    Reporte(
-                                        equipo = "PC-$equipo",
-                                        falla = falla,
-                                        detalle = detalle
+                                val ids = fallas.map { falla ->
+                                    database.reporteDao().insertar(
+                                        Reporte(
+                                            equipo = "PC-${falla.maquina.numeroMaquina}",
+                                            falla = falla.tipo,
+                                            detalle = falla.detalle
+                                        )
                                     )
-                                )
+                                }
                                 navController.navigate(
-                                    Screen.ReporteEnviado.crearRuta(id)
+                                    Screen.ReporteEnviado.crearRuta(ids.joinToString(","))
                                 ) {
-                                    popUpTo(Screen.Inicio.route) {
-                                        inclusive = false
-                                    }
+                                    popUpTo(Screen.Inicio.route) { inclusive = false }
                                 }
                             }
                         }
@@ -201,13 +219,17 @@ fun AppNavigation() {
                 composable(
                     route = Screen.ReporteEnviado.route,
                     arguments = listOf(
-                        navArgument("reporteId") { type = NavType.LongType }
+                        navArgument("reporteIds") { type = NavType.StringType }
                     )
                 ) { backStackEntry ->
-                    val id: Long = backStackEntry.arguments?.getLong("reporteId") ?: 0L
-                    val reporte: Reporte? by database.reporteDao()
-                        .observarPorId(id)
-                        .collectAsState(initial = null)
+                    val ids = backStackEntry.arguments
+                        ?.getString("reporteIds")
+                        .orEmpty()
+                        .split(",")
+                        .mapNotNull { it.toLongOrNull() }
+                    val reportes: List<Reporte> by database.reporteDao()
+                        .observarPorIds(ids)
+                        .collectAsState(initial = emptyList<Reporte>())
 
                     BackHandler {
                         navController.navigate(Screen.Inicio.route) {
@@ -216,7 +238,7 @@ fun AppNavigation() {
                     }
 
                     ReporteEnviadoScreen(
-                        reporte = reporte,
+                        reportes = reportes,
                         onIrAMisReportes = {
                             navController.navigate(Screen.MisReportes.route)
                         },
@@ -232,13 +254,10 @@ fun AppNavigation() {
                     val reportes: List<Reporte> by database.reporteDao()
                         .observarTodos()
                         .collectAsState(initial = emptyList<Reporte>())
-
                     MisReportesScreen(
                         reportes = reportes,
                         onAbrir = { id: Long ->
-                            navController.navigate(
-                                Screen.DetalleReporte.crearRuta(id)
-                            )
+                            navController.navigate(Screen.DetalleReporte.crearRuta(id))
                         }
                     )
                 }
@@ -249,16 +268,13 @@ fun AppNavigation() {
                         navArgument("reporteId") { type = NavType.LongType }
                     )
                 ) { backStackEntry ->
-                    val id: Long = backStackEntry.arguments?.getLong("reporteId") ?: 0L
+                    val id = backStackEntry.arguments?.getLong("reporteId") ?: 0L
                     val reporte: Reporte? by database.reporteDao()
                         .observarPorId(id)
                         .collectAsState(initial = null)
-
                     DetalleReporteScreen(
                         reporte = reporte,
-                        onVolver = {
-                            navController.popBackStack()
-                        }
+                        onVolver = { navController.popBackStack() }
                     )
                 }
             }

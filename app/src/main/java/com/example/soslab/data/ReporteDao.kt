@@ -15,4 +15,7 @@ interface ReporteDao {
 
     @Query("SELECT * FROM reportes WHERE id = :id LIMIT 1")
     fun observarPorId(id: Long): Flow<Reporte?>
+
+    @Query("SELECT * FROM reportes WHERE id IN (:ids) ORDER BY fechaHora DESC")
+    fun observarPorIds(ids: List<Long>): Flow<List<Reporte>>
 }

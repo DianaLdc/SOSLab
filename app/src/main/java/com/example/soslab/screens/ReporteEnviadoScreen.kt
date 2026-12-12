@@ -32,40 +32,97 @@ import com.example.soslab.ui.theme.VerdeExitoSuave
 
 @Composable
 fun ReporteEnviadoScreen(
-    reporte: Reporte?,
+    reportes: List<Reporte>,
     onIrAMisReportes: () -> Unit,
     onNuevoReporte: () -> Unit
 ) {
     PantallaConBotones(
         botones = {
-            Button(onClick = onIrAMisReportes, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) {
-                Text("Ver mis reportes")
+            Button(
+                onClick = onIrAMisReportes,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(text = "Ver mis reportes")
             }
-            OutlinedButton(onClick = onNuevoReporte, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
-                Text("Empezar otro reporte")
+
+            OutlinedButton(
+                onClick = onNuevoReporte,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(text = "Empezar otro reporte")
             }
         },
         centrarContenido = true,
         alineacionHorizontal = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier.size(88.dp).clip(CircleShape).background(VerdeExitoSuave),
+            modifier = Modifier
+                .size(88.dp)
+                .clip(CircleShape)
+                .background(VerdeExitoSuave),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Check, contentDescription = null, tint = VerdeExito, modifier = Modifier.size(56.dp))
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+                tint = VerdeExito,
+                modifier = Modifier.size(56.dp)
+            )
         }
-        Text("Reporte enviado", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-        if (reporte == null) {
-            Text("Guardando reporte…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Text(
+            text = "Reporte enviado",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        if (reportes.isEmpty()) {
+            Text(
+                text = "Guardando reportes…",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         } else {
-            Text("Ticket #${reporte.id}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Un técnico revisará tu reporte pronto.", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilaResumen("Equipo", reporte.equipo)
-                    FilaResumen("Falla", reporte.falla)
-                    if (reporte.detalle.isNotBlank()) FilaResumen("Detalle", reporte.detalle)
-                    FilaResumen("Estado", reporte.estado)
+            Text(
+                text = if (reportes.size == 1) {
+                    "Ticket #${reportes.first().id}"
+                } else {
+                    "${reportes.size} reportes registrados"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Text(
+                text = "Un técnico revisará tus reportes pronto.",
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            reportes.forEach { reporte ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilaResumen("Ticket", "#${reporte.id}")
+                        FilaResumen("Equipo", reporte.equipo)
+                        FilaResumen("Falla", reporte.falla)
+                        if (reporte.detalle.isNotBlank()) {
+                            FilaResumen("Detalle", reporte.detalle)
+                        }
+                        FilaResumen("Estado", reporte.estado)
+                    }
                 }
             }
         }
@@ -74,8 +131,18 @@ fun ReporteEnviadoScreen(
 
 @Composable
 private fun FilaResumen(etiqueta: String, valor: String) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(etiqueta, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(valor, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 12.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = etiqueta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = valor,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 12.dp)
+        )
     }
 }

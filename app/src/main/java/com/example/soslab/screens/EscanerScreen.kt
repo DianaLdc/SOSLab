@@ -210,7 +210,7 @@ fun EscanerScreen(
                             }
 
                             if (numeros.isNotEmpty()) {
-                                onCodigoLeido(numeros.take(3))
+                                onCodigoLeido(numeros.take(2))
                             } else {
                                 mensaje = "Código no reconocido"
                             }
