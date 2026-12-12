@@ -20,34 +20,57 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.soslab.data.Reporte
+import com.example.soslab.data.formatearTicket
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
-fun DetalleReporteScreen(reporte: Reporte?, onVolver: () -> Unit) {
+fun DetalleReporteScreen(
+    reporte: Reporte?,
+    onVolver: () -> Unit
+) {
     PantallaConBotones(
         botones = {
-            Button(onClick = onVolver, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(12.dp)) {
-                Text("Volver a mis reportes")
+            Button(
+                onClick = onVolver,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(text = "Volver a mis reportes")
             }
         }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onVolver) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Volver"
+                )
             }
-            Text("Detalle del reporte", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = "Detalle del reporte",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
+
         if (reporte == null) {
-            Text("No se encontró el reporte.")
+            Text(text = "No se encontró el reporte.")
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Dato("Ticket", "#${reporte.id}")
+                Dato("Ticket", "#${formatearTicket(reporte.id)}")
+                Dato("Laboratorio", reporte.laboratorio)
                 Dato("Equipo", reporte.equipo)
                 Dato("Tipo de falla", reporte.falla)
                 Dato("Detalle", reporte.detalle.ifBlank { "Sin detalle" })
-                Dato("Fecha y hora", SimpleDateFormat("dd/MM/yyyy · HH:mm", Locale.getDefault()).format(Date(reporte.fechaHora)))
+                Dato(
+                    "Fecha y hora",
+                    SimpleDateFormat("dd/MM/yyyy · HH:mm", Locale.getDefault())
+                        .format(Date(reporte.fechaHora))
+                )
                 Dato("Estado", reporte.estado)
             }
         }
@@ -57,7 +80,13 @@ fun DetalleReporteScreen(reporte: Reporte?, onVolver: () -> Unit) {
 @Composable
 private fun Dato(etiqueta: String, valor: String) {
     Column {
-        Text(etiqueta, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(valor, fontWeight = FontWeight.Medium)
+        Text(
+            text = etiqueta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = valor,
+            fontWeight = FontWeight.Medium
+        )
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.soslab.data.Reporte
+import com.example.soslab.data.formatearTicket
 import com.example.soslab.ui.theme.VerdeExito
 import com.example.soslab.ui.theme.VerdeExitoSuave
 
@@ -89,15 +90,19 @@ fun ReporteEnviadoScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
-            Text(
-                text = if (reportes.size == 1) {
-                    "Ticket #${reportes.first().id}"
-                } else {
-                    "${reportes.size} reportes registrados"
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (reportes.size == 1) {
+                Text(
+                    text = "Ticket #${formatearTicket(reportes.first().id)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(
+                    text = "Tickets: ${reportes.joinToString(", ") { "#${formatearTicket(it.id)}" }}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Text(
                 text = "Un técnico revisará tus reportes pronto.",
@@ -115,7 +120,7 @@ fun ReporteEnviadoScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FilaResumen("Ticket", "#${reporte.id}")
+                        FilaResumen("Laboratorio", reporte.laboratorio)
                         FilaResumen("Equipo", reporte.equipo)
                         FilaResumen("Falla", reporte.falla)
                         if (reporte.detalle.isNotBlank()) {

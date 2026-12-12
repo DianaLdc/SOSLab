@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.soslab.data.AppDatabase
 import com.example.soslab.data.Reporte
+import com.example.soslab.data.ESTADO_ENVIADO
 import com.example.soslab.screens.BienvenidaScreen
 import com.example.soslab.screens.DescribirFallaScreen
 import com.example.soslab.screens.DetalleReporteScreen
@@ -183,7 +184,8 @@ fun AppNavigation() {
                     val equiposTexto = backStackEntry.arguments
                         ?.getString("equipos")
                         .orEmpty()
-                    val maquinas = equiposTexto.split(",")
+                    val maquinas = equiposTexto
+                        .split(",")
                         .filter { it.contains("-") }
                         .map { equipo ->
                             MaquinaReportada(
@@ -200,9 +202,11 @@ fun AppNavigation() {
                                 val ids = fallas.map { falla ->
                                     database.reporteDao().insertar(
                                         Reporte(
+                                            laboratorio = falla.maquina.numeroLaboratorio,
                                             equipo = "PC-${falla.maquina.numeroMaquina}",
                                             falla = falla.tipo,
-                                            detalle = falla.detalle
+                                            detalle = falla.detalle,
+                                            estado = ESTADO_ENVIADO
                                         )
                                     )
                                 }
