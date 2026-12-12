@@ -19,6 +19,20 @@ interface ReporteDao {
     @Query("SELECT * FROM reportes WHERE id IN (:ids) ORDER BY fechaHora DESC")
     fun observarPorIds(ids: List<Long>): Flow<List<Reporte>>
 
+    @Query(
+        "SELECT COUNT(*) FROM reportes " +
+                "WHERE laboratorio = :laboratorio " +
+                "AND equipo = :equipo " +
+                "AND falla = :falla " +
+                "AND detalle = :detalle"
+    )
+    suspend fun contarReporteIgual(
+        laboratorio: String,
+        equipo: String,
+        falla: String,
+        detalle: String
+    ): Int
+
     @Query("UPDATE reportes SET estado = :estado WHERE id = :id")
     suspend fun actualizarEstado(id: Long, estado: String)
 }

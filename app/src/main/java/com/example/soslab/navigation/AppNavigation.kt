@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,6 +54,7 @@ fun AppNavigation() {
     val context = LocalContext.current
     val database = remember { AppDatabase.obtener(context) }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val enVistaPrevia = LocalInspectionMode.current
     val preferencias = remember {
         context.getSharedPreferences(PREFERENCIAS, Context.MODE_PRIVATE)
@@ -77,6 +82,18 @@ fun AppNavigation() {
     val indiceEscaneado = estadoIndice?.value ?: -1
 
     Scaffold(
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                snackbar = { snackbarData ->
+                    Snackbar(
+                        snackbarData = snackbarData,
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            )
+        },
         bottomBar = {
             if (mostrarBarra) {
                 NavigationBar {
@@ -199,6 +216,32 @@ fun AppNavigation() {
                         onVolver = { navController.popBackStack() },
                         onReportar = { fallas ->
                             scope.launch {
+                                val clavesDelFormulario = fallas.map { falla ->
+                                    listOf(
+                                        falla.maquina.numeroLaboratorio,
+                                        "PC-${falla.maquina.numeroMaquina}",
+                                        falla.tipo,
+                                        falla.detalle
+                                    ).joinToString("|")
+                                }
+                                val hayDuplicadoEnFormulario =
+                                    clavesDelFormulario.toSet().size != clavesDelFormulario.size
+                                val hayDuplicadoGuardado = fallas.any { falla ->
+                                    database.reporteDao().contarReporteIgual(
+                                        laboratorio = falla.maquina.numeroLaboratorio,
+                                        equipo = "PC-${falla.maquina.numeroMaquina}",
+                                        falla = falla.tipo,
+                                        detalle = falla.detalle
+                                    ) > 0
+                                }
+
+                                if (hayDuplicadoEnFormulario || hayDuplicadoGuardado) {
+                                    snackbarHostState.showSnackbar(
+                                        message = "No se envió: ya existe un reporte exactamente igual."
+                                    )
+                                    return@launch
+                                }
+
                                 val ids = fallas.map { falla ->
                                     database.reporteDao().insertar(
                                         Reporte(
