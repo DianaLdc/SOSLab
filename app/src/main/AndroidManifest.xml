@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Cámara: se usa para escanear el código de la máquina -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- No es obligatoria: en equipos sin cámara se escribe el número a mano -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

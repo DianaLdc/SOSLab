@@ -5,7 +5,13 @@ import android.net.Uri
 // Rutas de la app: cada pantalla tiene un texto que la identifica en el NavHost
 sealed class Screen(val route: String) {
 
-    // Pantalla inicial
+    // Primera vez: explica qué es la app
+    object Bienvenida : Screen("bienvenida")
+
+    // Primera vez: explica y pide el permiso de cámara
+    object Permisos : Screen("permisos")
+
+    // Pantalla principal
     object Inicio : Screen("inicio")
 
     // {equipos}: las máquinas escritas en Inicio

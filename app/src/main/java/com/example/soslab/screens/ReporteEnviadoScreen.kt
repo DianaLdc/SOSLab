@@ -5,16 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
@@ -37,16 +33,21 @@ import com.example.soslab.ui.theme.VerdeExitoSuave
 // Pantalla 3: confirmación del reporte
 @Composable
 fun ReporteEnviadoScreen(fallas: List<FallaReportada>, onContinuar: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    PantallaConBotones(
+        botones = {
+            Button(
+                onClick = onContinuar,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Continuar")
+            }
+        },
+        centrarContenido = true,
+        alineacionHorizontal = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(32.dp))
-
         Box(
             modifier = Modifier
                 .size(96.dp)
@@ -97,16 +98,6 @@ fun ReporteEnviadoScreen(fallas: List<FallaReportada>, onContinuar: () -> Unit) 
                     FilaResumen("Falla", falla.tipo)
                 }
             }
-        }
-
-        Button(
-            onClick = onContinuar,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Continuar")
         }
     }
 }

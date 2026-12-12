@@ -4,15 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
@@ -64,12 +61,33 @@ fun DescribirFallaScreen(
     var detalles by rememberSaveable { mutableStateOf(ArrayList(List(maquinas.size) { "" })) }
     val completo = tipos.all { it.isNotEmpty() }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    PantallaConBotones(
+        botones = {
+            if (!completo) {
+                Text(
+                    text = "Selecciona un tipo de falla en cada equipo para continuar",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Button(
+                onClick = {
+                    onReportar(
+                        maquinas.mapIndexed { i, maquina ->
+                            FallaReportada(maquina, tipos[i], detalles[i])
+                        }
+                    )
+                },
+                enabled = completo,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Reportar falla")
+            }
+        }
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onVolver) {
@@ -156,30 +174,6 @@ fun DescribirFallaScreen(
             }
         }
 
-        if (!completo) {
-            Text(
-                text = "Selecciona un tipo de falla en cada equipo para continuar",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
-
-        Button(
-            onClick = {
-                onReportar(
-                    maquinas.mapIndexed { i, maquina ->
-                        FallaReportada(maquina, tipos[i], detalles[i])
-                    }
-                )
-            },
-            enabled = completo,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Reportar falla")
-        }
     }
 }
 

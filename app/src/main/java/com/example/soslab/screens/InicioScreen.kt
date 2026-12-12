@@ -5,14 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -70,12 +67,41 @@ fun InicioScreen(
     }
     var mensajeError by rememberSaveable { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+    PantallaConBotones(
+        botones = {
+            if (mensajeError.isNotEmpty()) {
+                Text(
+                    text = mensajeError,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Button(
+                onClick = {
+                    val incompleto = formularios.indexOfFirst {
+                        it.numeroLaboratorio.isBlank() || it.numeroMaquina.isBlank()
+                    }
+
+                    if (incompleto >= 0) {
+                        mensajeError =
+                            "Completa el laboratorio y el número de máquina de la Falla ${incompleto + 1}."
+                    } else {
+                        onContinuar(
+                            formularios.map {
+                                MaquinaReportada(it.numeroLaboratorio, it.numeroMaquina)
+                            }
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Continuar")
+            }
+        }
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -210,38 +236,6 @@ fun InicioScreen(
             Text("+  Reportar otra falla")
         }
 
-        if (mensajeError.isNotEmpty()) {
-            Text(
-                text = mensajeError,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-
-        Button(
-            onClick = {
-                val incompleto = formularios.indexOfFirst {
-                    it.numeroLaboratorio.isBlank() || it.numeroMaquina.isBlank()
-                }
-
-                if (incompleto >= 0) {
-                    mensajeError =
-                        "Completa el laboratorio y el número de máquina de la Falla ${incompleto + 1}."
-                } else {
-                    onContinuar(
-                        formularios.map {
-                            MaquinaReportada(it.numeroLaboratorio, it.numeroMaquina)
-                        }
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Text("Continuar")
-        }
     }
 }
 
