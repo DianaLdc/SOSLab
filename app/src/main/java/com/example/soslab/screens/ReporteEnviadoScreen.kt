@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,23 +26,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
+import com.example.soslab.ui.theme.SOSLabTheme
+import com.example.soslab.ui.theme.VerdeExito
+import com.example.soslab.ui.theme.VerdeExitoSuave
 
-// Pantalla 3: confirmación del reporte.
+// Pantalla 3: confirmación del reporte
 @Composable
-fun ReporteEnviadoScreen(equipo: String, falla: String, onContinuar: () -> Unit) {
-    val rojoUnsa = Color(0xFFC8102E)
-    val verdeExito = Color(0xFF16A34A)
-    val grisTexto = Color(0xFF6B7280)
-
+fun ReporteEnviadoScreen(fallas: List<FallaReportada>, onContinuar: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -50,51 +51,60 @@ fun ReporteEnviadoScreen(equipo: String, falla: String, onContinuar: () -> Unit)
             modifier = Modifier
                 .size(96.dp)
                 .clip(CircleShape)
-                .background(Color(0xFFDCFCE7)),
+                .background(VerdeExitoSuave),
             contentAlignment = Alignment.Center
         ) {
+            // Decorativo: el título ya dice que se envió
             Icon(
                 imageVector = Icons.Filled.CheckCircle,
-                contentDescription = "Reporte enviado con éxito",
-                tint = verdeExito,
+                contentDescription = null,
+                tint = VerdeExito,
                 modifier = Modifier.size(64.dp)
             )
         }
 
         Text(
+            text = "Reporte enviado",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        // Provisional: en la Etapa 4 saldrá de la base de datos
+        Text(
             text = "Ticket #0932",
             style = MaterialTheme.typography.titleMedium,
-            color = grisTexto
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
         Text(
             text = "Un técnico revisará tu reporte pronto. Tiempo estimado de atención: 15 a 30 minutos.",
             style = MaterialTheme.typography.bodyMedium,
-            color = grisTexto,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Resumen del reporte
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        fallas.forEach { falla ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
             ) {
-                FilaResumen("Equipo", equipo)
-                FilaResumen("Ubicación", "Lab 3 · Fila B")
-                FilaResumen("Falla", falla)
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilaResumen("Equipo", "PC-${falla.maquina.numeroMaquina}")
+                    FilaResumen("Laboratorio", falla.maquina.numeroLaboratorio)
+                    FilaResumen("Falla", falla.tipo)
+                }
             }
         }
-
-        Spacer(modifier = Modifier.weight(1f))
 
         Button(
             onClick = onContinuar,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = rojoUnsa)
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text("Continuar")
         }
@@ -107,7 +117,7 @@ private fun FilaResumen(etiqueta: String, valor: String) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = etiqueta, color = Color(0xFF6B7280))
+        Text(text = etiqueta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = valor, fontWeight = FontWeight.Medium)
     }
 }
@@ -115,10 +125,9 @@ private fun FilaResumen(etiqueta: String, valor: String) {
 @Preview(showBackground = true)
 @Composable
 fun ReporteEnviadoPreview() {
-    MaterialTheme {
+    SOSLabTheme {
         ReporteEnviadoScreen(
-            equipo = "PC-14",
-            falla = "No enciende",
+            fallas = listOf(FallaReportada(MaquinaReportada("3", "14"), "No enciende")),
             onContinuar = { }
         )
     }
